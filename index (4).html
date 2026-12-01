@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길나눔</title>
+<style>
+  /* 디자인 전체를 이 파일 안에 넣었다. 글꼴은 컴퓨터에 있는 것을 쓴다 */
+  :root {
+    --accent: #17804f;
+    --bg: #f2f6f2; --surface: #ffffff; --ink: #15171a; --ink-2: #555b65; --ink-3: #6f7580;
+    --line: #e4e6ea; --tint: #e6f2ec;
+    --good: #17804f; --warn: #a15c00; --danger: #c22a2a;
+    --r: 14px; --gap: 12px; --pad: 20px;
+    --fs-big: 26px; --fs-stat: 34px; --fs-h: 17px; --fs-body: 16px; --fs-sub: 14px; --fs-cap: 12px;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 20px; --sp-5: 32px;
+    --tap: 48px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #e3e7e4; }
+  body { font-family: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif; color: var(--ink); font-size: var(--fs-body); line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .app { max-width: 430px; min-height: 100vh; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; position: relative; }
+  .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen.on { display: flex; }
+  .topbar { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px var(--pad); background: var(--bg); position: sticky; top: 0; z-index: 2; }
+  .topbar h1 { font-size: 18px; font-weight: 700; flex: 1; letter-spacing: -0.02em; }
+  .content { flex: 1; padding: 4px var(--pad) 24px; display: flex; flex-direction: column; gap: 20px; }
+  .stack { display: flex; flex-direction: column; gap: var(--gap); }
+  .grow { flex: 1; min-width: 0; }
+  .big { font-size: var(--fs-big); font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+  .h { font-size: var(--fs-h); font-weight: 700; letter-spacing: -0.02em; }
+  .sub { font-size: var(--fs-sub); color: var(--ink-2); }
+  .cap { font-size: var(--fs-cap); color: var(--ink-3); line-height: 1.4; }
+  .label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .accent { color: var(--accent); } strong, b { font-weight: 700; }
+  .card { background: var(--surface); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .notice { border-radius: var(--r); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; background: var(--tint); }
+  .notice.good { background: #e3f1e9; } .notice.good .h { color: var(--good); }
+  .list { background: var(--surface); border-radius: var(--r); overflow: hidden; }
+  .list > * { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 18px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+  .list > :first-child { border-top: 0; }
+  .list > button { cursor: pointer; }
+  .list > button::after { content: "›"; color: var(--ink-3); font-size: 20px; margin-left: auto; padding-left: 8px; }
+  .list .v { margin-left: auto; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #fff; } .btn.block { width: 100%; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; font-size: 22px; cursor: pointer; display: grid; place-items: center; margin-left: -10px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+  .chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 0; background: var(--surface); color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chip.on { background: var(--ink); color: var(--bg); }
+  .badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--tint); color: var(--accent); white-space: nowrap; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field select { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); outline: none; }
+  .tabbar { position: sticky; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-top: 1px solid var(--line); z-index: 2; }
+  .tabbar > button { min-height: 56px; border: 0; background: none; font-size: 12px; font-weight: 600; color: var(--ink-3); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .tabbar > button.on { color: var(--accent); }
+  .tabbar svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+
+  /* 10분 출차 막대 그래프 */
+  .curve { display: flex; align-items: flex-end; gap: var(--sp-1); height: 140px; }
+  .curve { padding-bottom: var(--sp-4); }
+  .curve .col { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: var(--sp-1); }
+  .curve .b { width: 100%; height: calc(var(--v) * 1%); background: var(--line); border-radius: var(--sp-1) var(--sp-1) 0 0; }
+  .curve .b.hot { background: var(--accent); }
+  .curve .b.mine { background: #97c8ae; }
+  .curve .t { position: absolute; left: 0; bottom: calc(-1 * var(--sp-4)); font-size: var(--fs-sub); color: var(--ink-3); white-space: nowrap; }
+  .pair .b.normal { background: var(--ink-3); opacity: .35; }
+  .legend { display: flex; gap: var(--sp-4); font-size: var(--fs-cap); color: var(--ink-2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: var(--sp-1); background: var(--accent); }
+  .legend i.n { background: var(--ink-3); opacity: .35; }
+  .pair .col { flex-direction: row; align-items: flex-end; gap: 1px; position: relative; }
+  .pair .col .b { width: 50%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+  .num { font-size: var(--fs-big); font-weight: 800; line-height: 1.1; }
+  .num.accent { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="screen on" data-screen="홈">
+    <header class="topbar"><h1>길나눔</h1></header>
+    <main class="content">
+      <div class="stack">
+        <p class="sub">오늘 KSPO DOME 공연, 21:00쯤 끝나요</p>
+        <p class="big">21:10부터 40분이<br><span class="accent">가장 막힙니다</span></p>
+      </div>
+      <div class="card">
+        <p class="label">10분마다 나가는 차</p>
+        <div class="curve" id="homeCurve"></div>
+        <p class="cap">2024년 7월 20일 올림픽공원 출차 기록</p>
+      </div>
+      <button class="btn primary block" data-go="입력">내 출발 시간 받기</button>
+      <p class="sub">기다려 주는 분께는 덜 막히는 시간과 쉴 곳을 알려 드려요.</p>
+    </main>
+  </section>
+
+  <section class="screen" data-screen="입력">
+    <header class="topbar"><button class="icon-btn" data-go="홈" aria-label="뒤로">‹</button><h1>내 출발 시간</h1></header>
+    <main class="content">
+      <p class="big">얼마나 기다릴 수<br>있나요?</p>
+      <div class="chips" role="group" aria-label="기다릴 수 있는 시간" id="waitChips">
+        <button class="chip" data-wait="0">바로 가야 해요</button>
+        <button class="chip on" data-wait="30">30분</button>
+        <button class="chip" data-wait="60">1시간</button>
+      </div>
+      <label class="field"><span class="label">누구와 왔나요</span>
+        <select><option>혼자</option><option>친구와</option><option>아이와</option><option>어르신과</option></select></label>
+      <label class="field"><span class="label">어디로 가나요</span>
+        <select><option>강남, 서초 방향</option><option>강동, 하남 방향</option><option>잠실, 송파 안</option><option>경기 남부 방향</option></select></label>
+      <button class="btn primary block" id="getSlot">시간 받기</button>
+    </main>
+  </section>
+
+  <section class="screen" data-screen="시간">
+    <header class="topbar"><button class="icon-btn" data-go="입력" aria-label="뒤로">‹</button><h1>내 출발 시간</h1></header>
+    <main class="content">
+      <div class="stack">
+        <p class="sub" id="slotLead">30분 기다리면</p>
+        <p class="big"><span class="accent" id="slotTime">22:00</span>에 출발하세요</p>
+      </div>
+      <div class="two">
+        <div class="card"><p class="label">21:20 바로 나가면</p><p class="num">268대</p></div>
+        <div class="card"><p class="label" id="slotCap">22:00 내 시간</p><p class="num accent" id="slotCars">67대</p></div>
+      </div>
+      <div class="card">
+        <p class="label">10분마다 나가는 차</p>
+        <div class="curve" id="slotCurve"></div>
+      </div>
+      <div class="list">
+        <button data-go="쉴곳"><span class="grow"><b>기다리는 동안 갈 곳</b></span><span class="badge">보기</span></button>
+      </div>
+      <button class="btn primary block" data-toast="출발 10분 전에 알려 드릴게요">이 시간으로 정하기</button>
+    </main>
+  </section>
+
+  <section class="screen" data-screen="쉴곳">
+    <header class="topbar"><button class="icon-btn" data-go="시간" aria-label="뒤로">‹</button><h1>기다리는 곳</h1></header>
+    <main class="content">
+      <p class="big">걷고 쉬다 오면<br>길이 비어 있어요</p>
+      <div class="list">
+        <div><span class="grow"><b>평화의 광장</b><br><span class="sub">밤 산책, 안내소 있음</span></span></div>
+        <div><span class="grow"><b>몽촌호수 둘레길</b><br><span class="sub">호수를 한 바퀴 걷기</span></span></div>
+        <div><span class="grow"><b>만남의 광장</b><br><span class="sub">앉을 곳, 안내소 있음</span></span></div>
+      </div>
+      <div class="notice good">
+        <p class="h">기다려 준 분께 혜택</p>
+        <p class="sub">공원 안 매장 할인이나 다음 주차 할인을 운영 기관과 정합니다.</p>
+      </div>
+    </main>
+  </section>
+
+  <section class="screen" data-screen="운영">
+    <header class="topbar"><h1>운영자 화면</h1></header>
+    <main class="content">
+      <div class="stack">
+        <p class="sub">참여율을 골라 보세요</p>
+        <p class="big">최대 출차 <span class="accent" id="opPeak">214대</span><br><span id="opCut">20% 줄어요</span></p>
+      </div>
+      <div class="chips" role="group" aria-label="참여율" id="rateChips">
+        <button class="chip" data-r="0">0%</button>
+        <button class="chip" data-r="10">10%</button>
+        <button class="chip on" data-r="20">20%</button>
+        <button class="chip" data-r="30">30%</button>
+      </div>
+      <div class="card">
+        <div class="legend"><span><i></i>공연 날</span><span><i class="n"></i>공연 없는 날 평균</span></div>
+        <div class="curve pair" id="opCurve"></div>
+        <p class="cap">참여한 차는 빈 뒤 시간대로 나눠 보냅니다</p>
+      </div>
+      <div class="list">
+        <div><span class="label">공연 겹친 날 (7월)</span><span class="v">토, 일 6일</span></div>
+        <div><span class="label">21:00에서 22:50 출차</span><span class="v">1,430대</span></div>
+        <button data-go="근거"><span class="grow"><b>예측 오차와 데이터</b></span><span class="badge">자세히</span></button>
+      </div>
+    </main>
+  </section>
+
+  <section class="screen" data-screen="근거">
+    <header class="topbar"><button class="icon-btn" data-go="운영" aria-label="뒤로">‹</button><h1>자세히</h1></header>
+    <main class="content">
+      <p class="big">공연 시각에 맞추면<br>오차가 <span class="accent">42%</span> 줄어요</p>
+      <div class="list">
+        <div><span class="label">평소 날 평균으로</span><span class="v">10분당 59.8대</span></div>
+        <div><span class="label">공연 날끼리 맞춰서</span><span class="v">10분당 34.9대</span></div>
+      </div>
+      <p class="sub">공연 6일, 최대 출차 앞 30분부터 뒤 60분까지의 평균 절대 오차입니다.</p>
+      <p class="cap">데이터: 공공데이터포털 한국체육산업개발주식회사_올림픽공원 입출차 정보(2024년 7월, 215,528건). 2025년 입출차 전체구역과 공연, 날씨 연계 데이터로 넓힐 예정입니다.</p>
+    </main>
+  </section>
+
+  <nav class="tabbar">
+    <button class="on" data-go="홈"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>관람객</button>
+    <button data-go="쉴곳"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>쉴 곳</button>
+    <button data-go="운영"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>운영자</button>
+  </nav>
+  <div class="toast" role="status"></div>
+</div>
+<script>
+  // 2024년 7월 20일과 공연 없는 날 평균의 10분 출차 대수 (분석결과.md, ssal-tools sql로 계산)
+  const T = ["20:30","20:40","20:50","21:00","21:10","21:20","21:30","21:40","21:50","22:00","22:10","22:20","22:30","22:40","22:50"];
+  const EV = [60,138,107,115,205,268,253,218,129,67,55,35,38,26,21];
+  const NORMAL = [54,48,63,81,110,72,51,51,60,85,83,51,20,16,15];
+  const PEAK = {0:268, 10:241, 20:214, 30:188};
+  const SLOT = {0:"21:00", 30:"22:00", 60:"22:20"};
+  const MAX = 280;
+  const label = (t, i) => (i % 3 === 0 && i <= 12 ? t : "");
+
+  function draw(el, vals, cls) {
+    el.innerHTML = vals.map((v, i) =>
+      `<div class="col"><div class="b ${cls(i)}" style="--v:${Math.round(v / MAX * 100)}"></div><span class="t">${label(T[i], i)}</span></div>`).join("");
+  }
+  draw(document.getElementById("homeCurve"), EV, (i) => (EV[i] >= 200 ? "hot" : ""));
+
+  function drawSlot(time) {
+    const k = T.indexOf(time);
+    draw(document.getElementById("slotCurve"), EV, (i) => (i === k ? "hot" : EV[i] >= 200 ? "mine" : ""));
+    document.getElementById("slotTime").textContent = time;
+    document.getElementById("slotCars").textContent = EV[k] + "대";
+    document.getElementById("slotCap").textContent = time + " 내 시간";
+  }
+  drawSlot("22:00");
+
+  document.getElementById("getSlot").addEventListener("click", () => {
+    const w = +document.querySelector("#waitChips .chip.on").dataset.wait;
+    document.getElementById("slotLead").textContent = w === 0 ? "바로 가야 한다면 막히기 전에" : (w === 30 ? "30분" : "1시간") + " 기다리면";
+    drawSlot(SLOT[w]);
+    show("시간");
+  });
+
+  function drawOp(r) {
+    // 21:00에서 22:50 사이: 참여하지 않은 차는 그대로, 참여한 차는 낮은 시간대부터 같은 높이로 채운다
+    const p = r / 100, from = T.indexOf("21:00");
+    const stay = EV.map((v, i) => (i >= from ? v * (1 - p) : v));
+    const need = EV.slice(from).reduce((a, v) => a + v * p, 0);
+    let lo = 0, hi = MAX;
+    for (let n = 0; n < 40; n++) {
+      const mid = (lo + hi) / 2;
+      const cap = stay.slice(from).reduce((a, s) => a + Math.max(0, mid - s), 0);
+      if (cap >= need) hi = mid; else lo = mid;
+    }
+    const after = stay.map((s, i) => (i >= from ? Math.max(s, hi) : s));
+    const el = document.getElementById("opCurve");
+    el.innerHTML = EV.map((v, i) => {
+      const cut = Math.round(after[i]);
+      return `<div class="col"><div class="b hot" style="--v:${Math.round(cut / MAX * 100)}"></div><div class="b normal" style="--v:${Math.round(NORMAL[i] / MAX * 100)}"></div><span class="t">${label(T[i], i)}</span></div>`;
+    }).join("");
+    document.getElementById("opPeak").textContent = PEAK[r] + "대";
+    document.getElementById("opCut").textContent = r === 0 ? "참여 없을 때" : r + "% 줄어요";
+  }
+  drawOp(20);
+  document.getElementById("rateChips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (c) drawOp(+c.dataset.r);
+  });
+
+  // 화면 이동: data-go="화면 이름". 주소의 # 뒤 이름으로도 열린다.
+  const show = (name) => {
+    const target = document.querySelector(`.screen[data-screen="${CSS.escape(name)}"]`);
+    if (!target) return;
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s === target));
+    document.querySelectorAll(".tabbar > button").forEach((b) => b.classList.toggle("on", b.dataset.go === name));
+    window.scrollTo(0, 0);
+    history.replaceState(null, "", "#" + encodeURIComponent(name));
+  };
+  document.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) return show(go.dataset.go);
+    const chip = e.target.closest(".chip");
+    if (chip) chip.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === chip));
+    const toast = e.target.closest("[data-toast]");
+    if (toast) {
+      const t = document.querySelector(".toast");
+      t.textContent = toast.dataset.toast;
+      t.classList.add("on");
+      setTimeout(() => t.classList.remove("on"), 1800);
+    }
+  });
+  const fromHash = () => location.hash.length > 1 && show(decodeURIComponent(location.hash.slice(1)));
+  addEventListener("hashchange", fromHash);
+  fromHash();
+</script>
+</body>
+</html>
